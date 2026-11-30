@@ -1,0 +1,17 @@
+{
+  "name": "Cadeia de Frio · Telemetria IoT",
+  "short_name": "Cadeia de Frio",
+  "description": "Apresentação interativa: telemetria IoT e monitoramento preditivo na cadeia de frio. Expo UniCuritiba 2026/2.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04202b",
+  "theme_color": "#00a9d6",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

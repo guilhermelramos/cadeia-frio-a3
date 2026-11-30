@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor da Cadeia de Frio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de operação de loja — direto, sério, legível à distância numa feira
+   IDEA: a tela de supervisão que fica na sala do gerente, ligada às sondas das câmaras
+   PICTURE: o gráfico vivo do equipamento escolhido, com limite, degelo, rondas e o alerta saindo antes
+   COLOUR and TYPE: azul do pôster (#00a9d6) em faixa cheia, branco, âmbar = preditivo, vermelho = crítico; Montserrat + Inter
+   LAYOUT: faixa azul, barra de lojas/velocidade, KPIs, cartões 2x2 + gráfico, registro de alertas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071419);--card:light-dark(#ffffff,#0c2028);--line:light-dark(#d3e5ec,#1c3a46);--ink:light-dark(#0e2530,#e3f2f7);--mut:light-dark(#527180,#8eafbb);--blue:#00a9d6;--blueD:light-dark(#007fa3,#3cc8ee);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b16900,#fbbf24);--bad:light-dark(#cf2620,#ff6b63);--off:light-dark(#77878e,#8197a0);--def:light-dark(#2f6fd1,#7fb0ff);--soft:light-dark(#eef7fa,#0f2a34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:flex-end;padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.top h1{font-size:clamp(26px,3.4vw,40px);font-weight:800;text-wrap:balance}
+.top p{margin:6px 0 0;font-size:16px;opacity:.95}
+.clock{text-align:right}
+.clock span{display:block;font-size:13px;opacity:.9}
+.clock b{font:800 clamp(34px,4.5vw,52px)/1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:14px;margin-top:4px;white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;vertical-align:1px;background:transparent}
+.seg button .dot.warn{background:var(--warn)}.seg button .dot.bad{background:var(--bad)}.seg button .dot.off{background:var(--off)}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--soft);border-radius:12px;padding:12px 16px}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi b{display:block;font:800 clamp(24px,2.6vw,32px)/1.15 Montserrat,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--ok);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .2s}
+.card.sel{box-shadow:0 0 0 2px var(--ink)}
+.card .nm{font-weight:600;font-size:14px;display:block;min-height:2.6em}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--ok);white-space:nowrap}
+.big{font:800 34px/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px;white-space:nowrap}
+.big small{font-size:16px;font-weight:600;color:var(--mut)}
+.spark{display:block;width:100%;height:30px;margin:4px 0}
+.spark path{fill:none;stroke:var(--blueD);stroke-width:2;vector-effect:non-scaling-stroke}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:13px;color:var(--mut)}
+.ctrl{margin-top:6px;font-size:13px;font-weight:600;color:var(--bad)}
+.ack{margin-top:8px;width:100%;min-height:40px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
+.s-warn{border-left-color:var(--warn)}.s-warn .pill{color:var(--warn)}
+.s-bad{border-left-color:var(--bad)}.s-bad .pill{color:#fff;background:var(--bad);animation:pulse 1s ease-in-out infinite alternate}
+.s-off{border-left-color:var(--off)}.s-off .pill{color:var(--off)}
+.s-def{border-left-color:var(--def)}.s-def .pill{color:var(--def)}
+@keyframes pulse{to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.s-bad .pill{animation:none}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.ph h2{font-size:22px}
+.fig{position:relative;min-height:320px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.panel h3{font-size:16px;margin:16px 0 8px}
+.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.events button{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;padding:6px 10px;text-align:left}
+.events button[aria-pressed=true]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.events button.fix{background:var(--ok);border-color:var(--ok);color:#fff}
+.feedwrap{margin:24px 0}
+.feedwrap h2{font-size:22px;margin-bottom:10px}
+#feed{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+#feed li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+#feed time{font-weight:700;font-variant-numeric:tabular-nums}
+#feed b{font-size:14px}
+#feed p{margin:2px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:8px;color:#fff;background:var(--mut);white-space:nowrap}
+.f-pred .tag{background:var(--warn)}.f-crit .tag{background:var(--bad)}.f-res .tag{background:var(--ok)}.f-off .tag{background:var(--off)}.f-ronda .tag{background:var(--def)}
+#feed button{min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
+.empty{color:var(--mut);padding:14px 0}
+footer{font-size:13px;color:var(--mut);padding:8px 0 32px}
+#toast{position:fixed;right:16px;top:16px;max-width:min(380px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;border-left:6px solid var(--warn);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(-140%);transition:transform .25s;z-index:9}
+#toast.show{transform:none}#toast.bad{border-left-color:var(--bad)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.panel{order:-1}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:minmax(0,1fr)}.events{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{text-align:left}.fig{min-height:260px}#feed li{grid-template-columns:48px minmax(0,1fr)}#feed button{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Monitor da cadeia de frio</h1>
+    <p>Protótipo de telemetria IoT · Condor Super Center · piloto em 3 lojas</p>
+  </div>
+  <div class="clock"><span>Horário simulado</span><b id="clock">02:40</b><small id="ronda">Próxima ronda manual: 04:00</small></div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="seg" id="stores" aria-label="Lojas"></div>
+    <div class="seg">
+      <button class="btn go" id="demo">Iniciar demonstração</button>
+      <button id="sp0" aria-pressed="false">Pausar</button>
+      <button id="sp1" aria-pressed="true">1 min/s</button>
+      <button id="sp5" aria-pressed="false">5 min/s</button>
+      <button id="snd" aria-pressed="true">Som ligado</button>
+      <button id="reset">Reiniciar</button>
+    </div>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><span>Equipamentos monitorados</span><b>12</b><small>4 por loja · 3 lojas</small></div>
+    <div class="kpi"><span>Alertas ativos</span><b id="kAct">0</b><small id="kActS">tudo dentro da faixa</small></div>
+    <div class="kpi"><span>Antecipação média</span><b id="kLead">—</b><small>do alerta preditivo até o limite</small></div>
+    <div class="kpi"><span>Ocorrências registradas</span><b id="kTot">0</b><small>desde o início da simulação</small></div>
+  </section>
+
+  <main class="grid">
+    <div class="cards" id="cards"></div>
+    <section class="panel">
+      <div class="ph"><h2 id="selName">—</h2><span class="pill" id="selPill">Normal</span></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Temperatura do equipamento selecionado"></svg></div>
+      <div class="legend">
+        <span><i style="background:var(--blueD)"></i>Temperatura (sonda DS18B20)</span>
+        <span><i style="background:var(--bad)"></i>Limite</span>
+        <span><i style="background:var(--def);opacity:.35"></i>Degelo programado (padrão aprendido)</span>
+        <span><i style="background:var(--off)"></i>Ronda manual a cada 2 h</span>
+      </div>
+      <h3>Simular evento neste equipamento</h3>
+      <div class="events" id="events"></div>
+    </section>
+  </main>
+
+  <section class="feedwrap">
+    <h2>Alertas e registros</h2>
+    <ol id="feed"></ol>
+  </section>
+  <footer>Protótipo acadêmico com dados simulados · Expo UniCuritiba 2026/2 · Guilherme de Lima Ramos. Não é um sistema do Condor. Os sensores só leem dados, em rede separada do controle dos compressores.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const STORES = [{name:'São José dos Pinhais'},{name:'Curitiba · Loja A'},{name:'Curitiba · Loja B'}];
+const EQ = [
+  {k:'carnes', name:'Câmara fria · Carnes', sp:2, lim:5, defrost:true},
+  {k:'cong', name:'Câmara · Congelados', sp:-18, lim:-15, defrost:false},
+  {k:'frios', name:'Balcão · Frios e fiambreria', sp:3, lim:7, defrost:true},
+  {k:'lat', name:'Balcão · Laticínios', sp:4, lim:7, defrost:false}
+];
+const EVENTS = [
+  {k:'porta', label:'Porta aberta após reposição'},
+  {k:'degelo', label:'Degelo desregulado'},
+  {k:'compressor', label:'Compressor parou'},
+  {k:'ataque', label:'Ataque ao controlador'},
+  {k:'offline', label:'Sensor sem sinal'},
+  {k:'normal', label:'Equipe corrigiu', fix:true}
+];
+const KIND = {pred:'Alerta preditivo', crit:'Crítico', res:'Resolvido', off:'Sem sinal', info:'Registro', ronda:'Ronda manual'};
+const START = 2*3600 + 40*60;
+const fmt = (v,d=1) => v.toFixed(d).replace('.',',').replace('-','−');
+const hhmm = x => { const m = Math.floor((((x%86400)+86400)%86400)/60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+
+let t, speed = 15, sound = true, actx = null, selStore = 0, selEq = 0, feed, leads, total, units, feedDirty = true;
+
+function defrostWin(u, x){
+  if(!u.e.defrost) return null;
+  const off = u.si*25 + (u.e.k==='frios'?10:0);
+  for(const d of [-1,0]){
+    const day = (Math.floor(x/86400)+d)*86400;
+    for(const h of [3,9,15,21]){ const st = day + h*3600 + off*60; if(x>=st && x<st+1200) return {st, en:st+1200}; }
+  }
+  return null;
+}
+function target(u){
+  const e = u.e;
+  switch(u.ev){
+    case 'porta': return [e.sp + (e.k==='cong'?14:10), 14];
+    case 'degelo': return [e.sp + 12, 35];
+    case 'compressor': return [22, e.k==='cong'?110:60];
+    case 'ataque': return [45, 40];
+    default: return defrostWin(u,t) ? [e.sp+3, 7] : [e.sp, 10];
+  }
+}
+function slope(u){
+  const h = u.hist, from = t-300; let n=0,sx=0,sy=0,sxx=0,sxy=0;
+  for(let i=h.length-1; i>=0 && h[i].t>=from; i--){ const x=(h[i].t-t)/60, y=h[i].T; n++; sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; }
+  if(n<3) return 0; const d = n*sxx - sx*sx; return d ? (n*sxy - sx*sy)/d : 0;
+}
+function log(kind, u, msg){ feed.unshift({t, kind, u, where: u ? u.s.name+' · '+u.e.name : 'Todas as lojas', msg}); if(feed.length>60) feed.pop(); feedDirty = true; }
+let toastTimer;
+function notify(u, title, bad){
+  const el = $('#toast'); el.textContent = title + ' — ' + u.s.name + ' · ' + u.e.name;
+  el.className = 'show' + (bad?' bad':''); clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ el.className = bad?'bad':''; }, 3800);
+  if(!sound || !actx) return;
+  try{ const o=actx.createOscillator(), g=actx.createGain(), c=actx.currentTime; o.frequency.value = bad?880:620;
+    g.gain.setValueAtTime(.0001,c); g.gain.exponentialRampToValueAtTime(.18,c+.02); g.gain.exponentialRampToValueAtTime(.0001,c+.4);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(c+.45);
+    if(bad){ const o2=actx.createOscillator(), g2=actx.createGain(); o2.frequency.value=880; g2.gain.setValueAtTime(.0001,c+.5); g2.gain.exponentialRampToValueAtTime(.18,c+.52); g2.gain.exponentialRampToValueAtTime(.0001,c+.9); o2.connect(g2).connect(actx.destination); o2.start(c+.5); o2.stop(c+.95); }
+  }catch(err){}
+}
+const atk = u => u.ev==='ataque' ? ' Controlador informa '+fmt(u.e.sp)+' °C, mas o sensor independente mede '+fmt(u.T)+' °C.' : '';
+
+function detect(u){
+  const e = u.e, a = u.alert;
+  if(u.ev==='offline'){
+    if(!a && t-u.lastData>=180){ u.alert={lvl:'off',t0:t,ack:false}; total++; log('off',u,'Sensor sem comunicação há 3 min. Verificar alimentação e rede do sensor.'); notify(u,'Sensor sem sinal'); }
+    return;
+  }
+  if(a && a.lvl==='off'){ log('res',u,'Sensor voltou a enviar dados.'); u.alert=null; return; }
+  const dev = u.T - e.sp, sl = u.sl, supp = defrostWin(u,t) || defrostWin(u,t-900);
+  if(u.T >= e.lim){
+    if(!a || a.lvl!=='crit'){
+      const na = a || {t0:t, ack:false, tPred:null}; na.lvl='crit'; na.tCrit=t; u.alert=na; if(!a) total++;
+      u.marks.push({t,k:'crit'});
+      let m = 'Limite de '+fmt(e.lim,0)+' °C ultrapassado ('+fmt(u.T)+' °C).';
+      if(na.tPred!=null){ const L=(t-na.tPred)/60; leads.push(L); m += ' O alerta preditivo saiu '+fmt(L,0)+' min antes.'; }
+      log('crit',u,m+atk(u)); notify(u,'Temperatura acima do limite',true);
+    }
+    return;
+  }
+  if(!a && !supp && sl>0.06 && dev>0.8){
+    const eta = Math.max(1,(e.lim-u.T)/sl);
+    u.alert = {lvl:'pred', t0:t, tPred:t, ack:false}; total++; u.marks.push({t,k:'pred'});
+    log('pred',u,'Aquecimento fora do padrão: +'+fmt(sl,2)+' °C/min. Previsão de passar '+fmt(e.lim,0)+' °C em ~'+fmt(eta,0)+' min.'+atk(u));
+    notify(u,'Alerta preditivo'); return;
+  }
+  if(a && u.ev==='normal' && dev<=1 && sl<0.03){ log('res',u,'Temperatura normalizada ('+fmt(u.T)+' °C). Ocorrência encerrada.'); u.alert=null; }
+}
+function ronda(){
+  const act = units.filter(u => u.alert && u.alert.tPred!=null);
+  if(!act.length){ log('ronda',null,'Ronda manual das '+hhmm(t)+': nada fora do normal.'); return; }
+  for(const u of act) log('ronda',u,'Sem o sistema, este problema só seria visto agora, na ronda das '+hhmm(t)+': '+fmt((t-u.alert.tPred)/60,0)+' min depois do alerta preditivo.');
+}
+function step(dt, silent){
+  const prev = t; t += dt;
+  for(const u of units){
+    const [tg,tau] = target(u);
+    u.T = tg + (u.T-tg)*Math.exp(-dt/60/tau) + (Math.random()-.5)*0.08*Math.sqrt(dt/15);
+    u.hum = Math.min(98, Math.max(60, u.hum + (Math.random()-.5)*.6 + (85-u.hum)*.05 + (u.ev==='porta'?0.8:0)));
+    if(u.ev!=='offline'){ u.hist.push({t, T:u.T}); u.lastData = t; }
+    while(u.hist.length && u.hist[0].t < t-3*3600) u.hist.shift();
+    while(u.marks.length && u.marks[0].t < t-3*3600) u.marks.shift();
+    u.sl = slope(u);
+    if(!silent) detect(u);
+  }
+  if(!silent && Math.floor(prev/7200)!==Math.floor(t/7200)) ronda();
+}
+function status(u){
+  if(u.alert){ if(u.alert.lvl==='crit') return ['bad','Acima do limite']; if(u.alert.lvl==='pred') return ['warn','Tendência de alta']; return ['off','Sem sinal']; }
+  if(u.ev==='offline') return ['off','Sem sinal'];
+  if(defrostWin(u,t)) return ['def','Degelo programado'];
+  return ['ok','Normal'];
+}
+const U = (si,ei) => units[si*EQ.length+ei];
+
+/* ---------- UI construída uma vez ---------- */
+const storeBtns = STORES.map((s,i)=>{ const b=document.createElement('button'); b.innerHTML=s.name+'<span class="dot"></span>'; b.addEventListener('click',()=>{selStore=i; render(true);}); $('#stores').append(b); return b; });
+const cardRefs = EQ.map((e,ei)=>{
+  const c = document.createElement('div'); c.className='card'; c.tabIndex=0; c.setAttribute('role','button');
+  c.innerHTML = '<span class="nm"></span><span class="pill"></span><div class="big"><span class="v"></span><small> °C</small></div><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path/></svg><div class="meta"><span class="r"></span><span class="d"></span><span class="h"></span><span class="s"></span></div><div class="ctrl" hidden></div><button class="ack" hidden>Reconhecer alerta</button>';
+  const sel = () => { selEq=ei; render(true); };
+  c.addEventListener('click', ev => { if(ev.target.closest('.ack')) return; sel(); });
+  c.addEventListener('keydown', ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); sel(); } });
+  c.querySelector('.ack').addEventListener('click', ()=>ack(U(selStore,ei)));
+  $('#cards').append(c);
+  return {c, nm:c.querySelector('.nm'), pill:c.querySelector('.pill'), v:c.querySelector('.v'), path:c.querySelector('path'), r:c.querySelector('.r'), d:c.querySelector('.d'), h:c.querySelector('.h'), s:c.querySelector('.s'), ctrl:c.querySelector('.ctrl'), ack:c.querySelector('.ack')};
+});
+const evBtns = EVENTS.map(ev=>{ const b=document.createElement('button'); b.textContent=ev.label; if(ev.fix) b.className='fix';
+  b.addEventListener('click',()=>{ const u=U(selStore,selEq); if(u.ev===ev.k) return; u.ev=ev.k; log('info',u, ev.k==='normal' ? 'Equipe corrigiu o problema. Equipamento volta a operar normalmente.' : 'Evento simulado: '+ev.label.toLowerCase()+'.'); render(true); });
+  $('#events').append(b); return {b, k:ev.k}; });
+
+function ack(u){ if(!u.alert || u.alert.ack) return; u.alert.ack = true; log('info',u,'Alerta reconhecido pelo gerente de plantão. Equipe a caminho do equipamento.'); render(true); }
+$('#feed').addEventListener('click', ev => { const b = ev.target.closest('button[data-u]'); if(b) ack(units[+b.dataset.u]); });
+
+function sparkPath(u){
+  const h = u.hist.filter(p => p.t >= t-1800); if(h.length<2) return '';
+  const lo = Math.min(u.e.sp-2, ...h.map(p=>p.T)), hi = Math.max(u.e.lim+1, ...h.map(p=>p.T));
+  return h.map((p,i)=>(i?'L':'M')+((p.t-(t-1800))/1800*100).toFixed(1)+' '+(28-(p.T-lo)/(hi-lo)*26).toFixed(1)).join('');
+}
+
+const svg = $('#chart');
+function draw(){
+  const W = svg.clientWidth, H = svg.clientHeight; if(!W || !H) return;
+  const u = U(selStore,selEq), e = u.e, span = speed>=75 ? 7200 : 3600, x0 = t-span;
+  const pts = u.hist.filter(p => p.t >= x0);
+  const vals = pts.map(p=>p.T);
+  let lo = Math.min(e.sp-3, ...vals), hi = Math.max(e.lim+3, ...vals);
+  const pad = (hi-lo)*.06; lo -= pad; hi += pad;
+  const L = 44, R = 14, T = 44, B = 24, iw = W-L-R, ih = H-T-B;
+  const X = x => L + (x-x0)/span*iw, Y = v => T + (hi-v)/(hi-lo)*ih;
+  let s = '';
+  // degelo programado
+  for(let x=x0-1200; x<=t; x+=60){ const w = defrostWin(u,x); if(w && w.st>=x0-1200 && w.st<=x){ const a=Math.max(x0,w.st), b=Math.min(t,w.en); if(b>a) s+='<rect x="'+X(a)+'" y="'+T+'" width="'+(X(b)-X(a))+'" height="'+ih+'" style="fill:var(--def);opacity:.14"/>'; x = w.en; } }
+  // grade Y
+  const range = hi-lo, stepY = range>40?10:range>16?5:range>8?2:1;
+  for(let v=Math.ceil(lo/stepY)*stepY; v<=hi; v+=stepY){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--line)"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v,0)+'</text>'; }
+  // grade X + rondas
+  const stepX = span>3600 ? 1800 : 600, small = W < 520;
+  for(let x=Math.ceil(x0/stepX)*stepX; x<=t; x+=stepX){ if(!small || x%1800===0) s+='<text x="'+X(x)+'" y="'+(H-6)+'" text-anchor="middle">'+hhmm(x)+'</text>'; }
+  for(let x=Math.ceil(x0/7200)*7200; x<=t; x+=7200){ s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+T+'" y2="'+(T+ih)+'" style="stroke:var(--off);stroke-width:2;stroke-dasharray:2 4"/><text x="'+(X(x)+4)+'" y="'+(T+ih-6)+'">Ronda</text>'; }
+  // setpoint e limite
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(e.sp)+'" y2="'+Y(e.sp)+'" style="stroke:var(--ok);stroke-width:1.5;stroke-dasharray:6 5"/>';
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(e.lim)+'" y2="'+Y(e.lim)+'" style="stroke:var(--bad);stroke-width:2;stroke-dasharray:8 5"/>';
+  s+='<text x="'+(L+6)+'" y="'+(Y(e.lim)-6)+'" style="fill:var(--bad);font-weight:600">Limite '+fmt(e.lim,0)+' °C</text>';
+  // curva
+  if(pts.length>1) s+='<path d="'+pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.T).toFixed(1)).join('')+'" style="fill:none;stroke:var(--blueD);stroke-width:2.5;stroke-linejoin:round"/>';
+  // marcações de alerta
+  for(const m of u.marks){ if(m.t<x0) continue; const c = m.k==='pred'?'var(--warn)':'var(--bad)', ly = m.k==='pred'?16:34, lab = m.k==='pred'?'Alerta preditivo':'Limite ultrapassado', x=X(m.t), anc = x > W*.7 ? 'end' : 'start', dx = anc==='end' ? -6 : 6;
+    s+='<line x1="'+x+'" x2="'+x+'" y1="'+(ly+4)+'" y2="'+(T+ih)+'" style="stroke:'+c+';stroke-width:2"/><circle cx="'+x+'" cy="'+ly+'" r="5" style="fill:'+c+'"/><text x="'+(x+dx)+'" y="'+(ly+4)+'" text-anchor="'+anc+'" style="fill:'+c+';font-weight:700">'+lab+'</text>'; }
+  const last = pts[pts.length-1];
+  if(last && u.ev!=='offline') s+='<circle cx="'+X(last.t)+'" cy="'+Y(last.T)+'" r="5.5" style="fill:var(--blueD);stroke:var(--card);stroke-width:2"/>';
+  if(u.ev==='offline') s+='<text x="'+(W-R)+'" y="'+(T+16)+'" text-anchor="end" style="fill:var(--off);font-weight:700">Sem dados do sensor</text>';
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+function render(force){
+  $('#clock').textContent = hhmm(t);
+  $('#ronda').textContent = 'Próxima ronda manual: ' + hhmm(Math.ceil((t+1)/7200)*7200);
+  storeBtns.forEach((b,i)=>{ b.setAttribute('aria-pressed', i===selStore); const lv = EQ.map((_,ei)=>status(U(i,ei))[0]); b.querySelector('.dot').className = 'dot ' + (lv.includes('bad')?'bad':lv.includes('warn')?'warn':lv.includes('off')?'off':''); });
+  cardRefs.forEach((r,ei)=>{
+    const u = U(selStore,ei), [cls,lab] = status(u);
+    r.c.className = 'card s-'+cls + (ei===selEq?' sel':'');
+    r.nm.textContent = u.e.name; r.pill.textContent = lab;
+    r.v.textContent = u.ev==='offline' ? '—' : fmt(u.T);
+    r.path.setAttribute('d', sparkPath(u));
+    r.r.textContent = 'Faixa ' + fmt(u.e.sp,0) + ' a ' + fmt(u.e.lim,0) + ' °C';
+    r.d.textContent = 'Porta ' + (u.ev==='porta'?'aberta':'fechada');
+    r.h.textContent = 'Umidade ' + fmt(u.hum,0) + '%';
+    r.s.textContent = u.ev==='offline' ? 'Sem leitura' : (u.sl>=0?'+':'') + fmt(u.sl,2) + ' °C/min';
+    r.ctrl.hidden = u.ev!=='ataque'; r.ctrl.textContent = 'Controlador mostra ' + fmt(u.e.sp) + ' °C (divergente)';
+    r.ack.hidden = !(u.alert && !u.alert.ack);
+  });
+  const u = U(selStore,selEq), [cls,lab] = status(u);
+  $('#selName').textContent = u.s.name + ' · ' + u.e.name;
+  const sp = $('#selPill'); sp.textContent = lab; sp.parentElement.className = 'ph s-'+cls;
+  evBtns.forEach(o => o.b.setAttribute('aria-pressed', o.k!=='normal' && u.ev===o.k));
+  const act = units.filter(x=>x.alert).length;
+  $('#kAct').textContent = act; $('#kActS').textContent = act ? 'aguardando a equipe' : 'tudo dentro da faixa';
+  $('#kLead').textContent = leads.length ? fmt(leads.reduce((a,b)=>a+b,0)/leads.length,0)+' min' : '—';
+  $('#kTot').textContent = total;
+  draw();
+  if(feedDirty || force){
+    feedDirty = false;
+    $('#feed').innerHTML = feed.length ? feed.map(f=>{
+      const ui = f.u ? units.indexOf(f.u) : -1, showAck = f.u && f.u.alert && !f.u.alert.ack && ['pred','crit','off'].includes(f.kind);
+      return '<li class="f-'+f.kind+'"><time>'+hhmm(f.t)+'</time><div><span class="tag">'+KIND[f.kind]+'</span><b>'+f.where+'</b><p>'+f.msg+'</p></div>'+(showAck?'<button data-u="'+ui+'">Reconhecer</button>':'')+'</li>';
+    }).join('') : '<li class="empty">Nenhum alerta ainda. Escolha um equipamento e simule um evento, ou toque em “Iniciar demonstração”.</li>';
+  }
+}
+
+function init(){
+  t = START - 3600; feed = []; leads = []; total = 0; feedDirty = true;
+  units = [];
+  STORES.forEach((s,si)=>EQ.forEach((e,ei)=>units.push({si, ei, s, e, T:e.sp+(Math.random()-.5)*.4, hist:[], marks:[], ev:'normal', alert:null, lastData:t, hum:82+Math.random()*6, sl:0})));
+  for(let i=0;i<240;i++) step(15,true);
+  render(true);
+}
+function setSpeed(v){ speed = v; ['sp0','sp1','sp5'].forEach((id,i)=>$('#'+id).setAttribute('aria-pressed', [0,15,75][i]===v)); render(true); }
+$('#sp0').addEventListener('click',()=>setSpeed(0));
+$('#sp1').addEventListener('click',()=>setSpeed(15));
+$('#sp5').addEventListener('click',()=>setSpeed(75));
+$('#snd').addEventListener('click',e=>{ sound=!sound; e.currentTarget.setAttribute('aria-pressed',sound); e.currentTarget.textContent = sound?'Som ligado':'Som desligado'; });
+$('#reset').addEventListener('click',()=>{ init(); setSpeed(15); });
+$('#demo').addEventListener('click',()=>{ selStore=0; selEq=0; const u=U(0,0); if(u.ev!=='compressor'){ u.ev='compressor'; log('info',u,'Evento simulado: compressor parou de madrugada, com a loja fechada.'); } setSpeed(15); });
+document.addEventListener('pointerdown',()=>{ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(err){} } else if(actx.state==='suspended'){ actx.resume().catch(()=>{}); } });
+
+init();
+setInterval(()=>{ if(speed>0){ step(speed,false); render(false); } }, 250);
+}
+</script>
+</body>
+</html>

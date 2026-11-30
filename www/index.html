@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadeia de Frio · Telemetria IoT</title>
+<meta name="description" content="Apresentação interativa: telemetria IoT e monitoramento preditivo na cadeia de frio. Expo UniCuritiba 2026/2.">
+<meta name="theme-color" content="#00a9d6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cadeia de Frio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // tema salvo antes da primeira pintura, para não piscar
+  try{ var th = JSON.parse(localStorage.getItem('frio.settings')||'{}').theme; if(th==='light'||th==='dark') document.documentElement.dataset.theme = th; }catch(e){}
+  document.documentElement.classList.add('js');
+</script>
+</head>
+<body>
+
+<!-- ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4.5H9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17l6-6 4 4 7-7.5"/><path d="M15 7.5h5.5V13"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M2.5 8.5a14.5 14.5 0 0 1 19 0M5.8 12a9.7 9.7 0 0 1 12.4 0M9 15.5a5 5 0 0 1 6 0M12 19v.01M3.5 3.5l17 17"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.5v19M4.2 7l15.6 10M4.2 17l15.6-10"/><path d="M9.5 4L12 6.5 14.5 4M9.5 20L12 17.5 14.5 20"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h9v17"/><path d="M15 4l4 2v13l-4 2"/><path d="M12 12.5v.01"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8.5v4.5M12 16v.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 2.5v4M14.5 2.5v4M9.5 17.5v4M14.5 17.5v4M2.5 9.5h4M2.5 14.5h4M17.5 9.5h4M17.5 14.5h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15l4-4.5 3 3 5-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4h13L20 9.5"/><path d="M4 9.5h16v1.2a2.8 2.8 0 0 1-5.3 1.2 2.8 2.8 0 0 1-5.4 0A2.8 2.8 0 0 1 4 10.7z"/><path d="M5.5 13.5V21h13v-7.5M10 21v-4.5h4V21"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+  <symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8M7 17h10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 9.5h14M8.5 5.5v1.5M8.5 12.5v3"/></symbol>
+  <symbol id="i-counter" viewBox="0 0 24 24"><path d="M3 10.5h18V20H3zM3 10.5L5 5h14l2 5.5M7 15h10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.2V8M12 16v1.8"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-2.6 0-4-1.3-5.5-3.5L3.6 15a1.5 1.5 0 0 1 2.4-1.8L8 15.5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- barra superior: progresso + atalhos -->
+  <header class="topbar">
+    <div class="progress" id="progress" role="tablist" aria-label="Telas"></div>
+    <div class="toprow">
+      <span class="brand">Expo UniCuritiba · 2026/2</span>
+      <div class="topact">
+        <button class="pill-btn" id="goDemo" type="button"><svg class="ic"><use href="#i-play"/></svg>Demo</button>
+        <button class="icon-btn" id="openSettings" type="button" aria-label="Ajustes do apresentador"><svg class="ic"><use href="#i-sliders"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- 1 · CAPA -->
+    <section class="slide s-capa dark" id="capa" data-title="Capa" aria-label="Capa">
+      <div class="capa-glow" aria-hidden="true"></div>
+      <div class="inner capa-inner">
+        <p class="kicker rv">Área 2 · Engenharia de Computação</p>
+        <h1 class="rv" style="--i:1">Telemetria IoT e monitoramento preditivo na cadeia de frio</h1>
+        <p class="capa-sub rv" style="--i:2">Condor Super Center · piloto em 3 lojas</p>
+
+        <div class="probe rv" style="--i:3" aria-live="off">
+          <div class="probe-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="capaRing"/></svg><svg class="ic probe-ic"><use href="#i-thermo"/></svg></div>
+          <div>
+            <span class="live"><i></i>Simulação ao vivo</span>
+            <b class="probe-v"><span id="capaTemp">2,0</span><small>&nbsp;°C</small></b>
+            <span class="probe-n">Câmara fria · Carnes · faixa de 2&nbsp;a&nbsp;5&nbsp;°C</span>
+          </div>
+        </div>
+
+        <div class="capa-foot rv" style="--i:4">
+          <p class="author">Guilherme de Lima Ramos · 17251215</p>
+          <p>Curso de Eng. de Computação · Matutino<br>UC Administração e Integração de Operações e Qualidade<br>Prof. Alejandro Salazar Guerra</p>
+        </div>
+        <button class="btn primary big rv" style="--i:5" type="button" data-go="next">Começar<svg class="ic"><use href="#i-right"/></svg></button>
+        <p class="swipe-hint rv" style="--i:6" aria-hidden="true"><svg class="ic"><use href="#i-hand"/></svg>ou deslize para o lado</p>
+      </div>
+      <aside class="notes">Me apresento e faço a pergunta do pôster: <b>e se o compressor parar de madrugada?</b> O número na tela é a simulação rodando agora.</aside>
+    </section>
+
+    <!-- 2 · CONTEXTO E PROBLEMA -->
+    <section class="slide" id="contexto" data-title="Contexto e problema" aria-label="Contexto e problema">
+      <div class="inner">
+        <span class="band rv">Contexto e problema</span>
+        <h2 class="rv" style="--i:1">E se o compressor parar de madrugada?</h2>
+
+        <article class="card fact rv" style="--i:2">
+          <p class="eyebrow"><svg class="ic"><use href="#i-shield"/></svg>Outubro de 2026 · França</p>
+          <div class="fact-stats">
+            <div><b><small>cerca de </small><span class="num" data-count="700">700</span></b><span>supermercados atingidos por um ataque cibernético</span></div>
+            <div><b><span class="num" data-count="50">50</span>&nbsp;°C</b><span>nos refrigeradores. Lojas descartaram alimentos.</span></div>
+          </div>
+          <p class="src">Showmetech, out. 2026 · Beinsure, nov. 2026</p>
+        </article>
+
+        <p class="lead rv" style="--i:3">Na rotina da loja, uma porta aberta após a reposição ou um degelo desregulado pode elevar a temperatura <strong>entre duas rondas</strong>.</p>
+
+        <article class="card rv" style="--i:4">
+          <div class="card-h">
+            <h3>Uma noite na câmara de carnes</h3>
+            <div class="seg small" id="nightMode" role="group" aria-label="Cenário">
+              <button type="button" data-m="ronda" aria-pressed="true">Só ronda</button>
+              <button type="button" data-m="sys" aria-pressed="false">Com o sistema</button>
+            </div>
+          </div>
+          <p class="hint"><svg class="ic"><use href="#i-hand"/></svg>Arraste o dedo pelo gráfico para avançar a noite</p>
+          <div class="fig fig-night"><svg id="nightChart" class="chart" role="img" aria-label="Temperatura da câmara de carnes das 22h às 6h"></svg></div>
+          <div class="readout" id="nightReadout" aria-live="polite">
+            <div class="ro-top"><b class="ro-time" id="nrTime">22:00</b><b class="ro-temp" id="nrTemp">2,0&nbsp;°C</b></div>
+            <p class="ro-msg" id="nrMsg"></p>
+          </div>
+          <div class="cmp2">
+            <div class="cmp ronda"><span><svg class="ic"><use href="#i-user"/></svg>Só a ronda manual</span><b id="nsRonda">04:00</b><small id="nsRondaS"></small></div>
+            <div class="cmp sys"><span><svg class="ic"><use href="#i-bell"/></svg>Com o sistema</span><b id="nsSys">02:13</b><small id="nsSysS"></small></div>
+          </div>
+          <button class="btn ghost" type="button" id="nightPlay"><svg class="ic"><use href="#i-play"/></svg>Reproduzir a noite</button>
+        </article>
+      </div>
+      <aside class="notes">Cito o ataque na França. Depois arrasto o gráfico: o compressor para às 02:10 e só a ronda das 04:00 percebe. Toco em <b>Com o sistema</b> para mostrar o alerta logo no começo.</aside>
+    </section>
+
+    <!-- 3 · OBJETIVO -->
+    <section class="slide" id="objetivo" data-title="Objetivo do projeto" aria-label="Objetivo do projeto">
+      <div class="inner">
+        <span class="band rv">Objetivo do projeto</span>
+        <h2 class="rv" style="--i:1">Avisar a equipe antes que o alimento seja perdido</h2>
+        <p class="lead rv" style="--i:2">Detectar aumentos anormais de temperatura nas câmaras e nos balcões do Condor e alertar a equipe a tempo de evitar o descarte de alimentos.</p>
+        <ol class="steps">
+          <li class="rv" style="--i:3"><span class="st-ic"><svg class="ic"><use href="#i-thermo"/></svg></span><div><b>1. Detectar</b><span>Sondas medem a temperatura de câmaras e balcões em tempo real.</span></div></li>
+          <li class="rv" style="--i:4"><span class="st-ic"><svg class="ic"><use href="#i-bell"/></svg></span><div><b>2. Alertar</b><span>Ao notar aquecimento fora do padrão, o sistema avisa a equipe.</span></div></li>
+          <li class="rv" style="--i:5"><span class="st-ic"><svg class="ic"><use href="#i-check"/></svg></span><div><b>3. Evitar o descarte</b><span>A equipe verifica o equipamento enquanto o alimento ainda está na faixa segura.</span></div></li>
+        </ol>
+
+        <div class="phone rv" style="--i:6">
+          <p class="phone-cap">O que o gerente recebe no celular</p>
+          <div class="notif" id="notif">
+            <div class="notif-h"><span class="app-ic" aria-hidden="true"></span><b>Alerta preditivo</b><time>agora</time></div>
+            <p class="notif-w">São José dos Pinhais · Câmara fria · Carnes</p>
+            <p class="notif-m" id="notifMsg">Aquecimento fora do padrão. Previsão de passar 5&nbsp;°C em poucos minutos.</p>
+            <button class="btn primary sm" type="button" id="notifAck">Reconhecer alerta</button>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Leio o objetivo em uma frase. Toco em <b>Reconhecer alerta</b> para mostrar o que acontece do lado do gerente.</aside>
+    </section>
+
+    <!-- 4 · EMPRESA E PROCESSO -->
+    <section class="slide" id="empresa" data-title="Empresa e processo" aria-label="Empresa e processo">
+      <div class="inner">
+        <span class="band rv">Empresa e processo</span>
+        <h2 class="rv" style="--i:1">Condor Super Center</h2>
+        <figure class="photo rv" style="--i:2">
+          <img src="assets/img/entreposto.webp" width="960" height="639" alt="Funcionários com roupa de proteção cortando carne na linha do entreposto" decoding="async">
+          <figcaption>Entreposto de Carnes e Fiambreria. Foto: Condor.</figcaption>
+        </figure>
+        <div class="stats3 rv" style="--i:3">
+          <div><b>1974</b><span>nasceu em Curitiba</span></div>
+          <div><b>+70 mil m²</b><span>de centro de distribuição</span></div>
+          <div><b>Diário</b><span>abastecimento das lojas</span></div>
+        </div>
+
+        <h3 class="rv" style="--i:4">A cadeia de frio até o cliente</h3>
+        <p class="hint rv" style="--i:4"><svg class="ic"><use href="#i-hand"/></svg>Toque em cada etapa</p>
+        <div class="flow rv" style="--i:5" id="flow" role="group" aria-label="Etapas da cadeia de frio">
+          <button type="button" data-f="cd"><svg class="ic"><use href="#i-warehouse"/></svg><span>Centro de distribuição</span></button>
+          <button type="button" data-f="transp"><svg class="ic"><use href="#i-truck"/></svg><span>Transporte</span></button>
+          <button type="button" data-f="camara" class="hot"><svg class="ic"><use href="#i-fridge"/></svg><span>Câmara fria</span></button>
+          <button type="button" data-f="balcao" class="hot"><svg class="ic"><use href="#i-counter"/></svg><span>Balcão</span></button>
+          <button type="button" data-f="cliente"><svg class="ic"><use href="#i-user"/></svg><span>Cliente</span></button>
+        </div>
+        <p class="flow-legend rv" style="--i:5"><i></i>Onde o projeto atua: dentro da loja</p>
+        <div class="card flow-detail" id="flowDetail" aria-live="polite"></div>
+      </div>
+      <aside class="notes">Condor: nasceu em Curitiba em 1974, centro de distribuição com mais de 70 mil m². Toco em <b>Câmara fria</b> e <b>Balcão</b>: é ali que o projeto atua.</aside>
+    </section>
+
+    <!-- 5 · DO SENSOR AO ALERTA -->
+    <section class="slide" id="sensor" data-title="Do sensor ao alerta" aria-label="Do sensor ao alerta">
+      <div class="inner">
+        <span class="band rv">Do sensor ao alerta</span>
+        <h2 class="rv" style="--i:1">Como uma leitura vira um aviso</h2>
+        <figure class="photo dark-photo rv" style="--i:2">
+          <img src="assets/img/sonda-ds18b20.webp" width="800" height="600" alt="Sonda de temperatura DS18B20: cabo preto com ponta de aço inox e três fios coloridos" decoding="async">
+          <figcaption>Sonda de temperatura DS18B20. Foto: Adafruit.</figcaption>
+        </figure>
+        <div class="chips rv" style="--i:3"><span>−55 a +125&nbsp;°C</span><span>±0,5&nbsp;°C entre −10 e +85&nbsp;°C</span><span>Saída digital</span></div>
+
+        <ol class="pipe rv" style="--i:4" id="pipe">
+          <li><button type="button" aria-expanded="false"><span class="pi"><svg class="ic"><use href="#i-thermo"/></svg></span><span class="pt"><b>Sensores</b><small>temperatura, umidade e porta</small></span></button>
+            <p>A sonda DS18B20 mede a temperatura em tempo real. Outros sensores registram a umidade e a abertura das portas.</p></li>
+          <li><button type="button" aria-expanded="false"><span class="pi"><svg class="ic"><use href="#i-chip"/></svg></span><span class="pt"><b>Módulo de coleta</b><small>lê e envia as medições</small></span></button>
+            <p>Um módulo junto ao equipamento lê os sensores continuamente e envia as medições para o sistema, por uma rede própria.</p></li>
+          <li><button type="button" aria-expanded="false"><span class="pi"><svg class="ic"><use href="#i-chart"/></svg></span><span class="pt"><b>Análise</b><small>compara com o padrão</small></span></button>
+            <p>O sistema compara cada leitura com o comportamento normal do equipamento, incluindo o degelo programado, e calcula a tendência de subida.</p></li>
+          <li><button type="button" aria-expanded="false"><span class="pi"><svg class="ic"><use href="#i-bell"/></svg></span><span class="pt"><b>Alerta</b><small>equipe verifica o equipamento</small></span></button>
+            <p>Ao detectar aquecimento fora do padrão, o sistema alerta a equipe para verificar o equipamento.</p></li>
+        </ol>
+
+        <article class="card rv" style="--i:5">
+          <div class="card-h"><h3>Rede separada</h3>
+            <label class="switch"><input type="checkbox" id="netToggle"><span class="sw" aria-hidden="true"></span>Ver os compressores</label>
+          </div>
+          <div class="net" id="net">
+            <div class="lane lane-data"><span class="lane-t">Rede dos sensores</span>
+              <div class="nodes"><span><svg class="ic"><use href="#i-thermo"/></svg>Sensor</span><i class="flowline"></i><span><svg class="ic"><use href="#i-chip"/></svg>Coleta</span><i class="flowline"></i><span><svg class="ic"><use href="#i-bell"/></svg>Alerta</span></div>
+            </div>
+            <div class="wall"><svg class="ic"><use href="#i-lock"/></svg>sem ligação entre as redes</div>
+            <div class="lane lane-ctrl"><span class="lane-t">Rede de controle</span>
+              <div class="nodes"><span><svg class="ic"><use href="#i-chip"/></svg>Controlador</span><i class="flowline"></i><span><svg class="ic"><use href="#i-power"/></svg>Compressor</span></div>
+            </div>
+          </div>
+          <p class="note-sm">Os sensores <strong>só coletam dados</strong>. Eles não comandam os compressores e operam em rede separada do controle.</p>
+        </article>
+
+        <article class="card attack rv" style="--i:6">
+          <h3>E se o controlador for invadido?</h3>
+          <div class="dual">
+            <div class="disp"><span>Controlador invadido</span><b id="atkCtrl">2,0&nbsp;°C</b><small>mostra um valor falso</small></div>
+            <div class="disp real"><span>Sensor independente</span><b id="atkSens">2,0&nbsp;°C</b><small id="atkSensS">mede a câmara de verdade</small></div>
+          </div>
+          <p class="atk-msg" id="atkMsg" hidden></p>
+          <button class="btn" type="button" id="atkBtn"><svg class="ic"><use href="#i-shield"/></svg>Simular ataque</button>
+        </article>
+      </div>
+      <aside class="notes">Mostro a sonda e sigo o caminho: sensor, coleta, análise, alerta. Ligo <b>Ver os compressores</b> para mostrar a rede separada e simulo o ataque: o controlador mente, o sensor independente não.</aside>
+    </section>
+
+    <!-- 6 · COMO O SISTEMA PREVÊ -->
+    <section class="slide" id="previsao" data-title="Como o sistema prevê" aria-label="Como o sistema prevê">
+      <div class="inner">
+        <span class="band rv">Como o sistema prevê</span>
+        <h2 class="rv" style="--i:1">Não espera o limite: olha a tendência</h2>
+        <div class="seg wide rv" style="--i:2" id="predSc" role="group" aria-label="Situação">
+          <button type="button" data-s="degelo" aria-pressed="true"><svg class="ic"><use href="#i-snow"/></svg>Degelo</button>
+          <button type="button" data-s="porta" aria-pressed="false"><svg class="ic"><use href="#i-door"/></svg>Porta aberta</button>
+          <button type="button" data-s="compressor" aria-pressed="false"><svg class="ic"><use href="#i-power"/></svg>Compressor</button>
+        </div>
+        <article class="card rv" style="--i:3">
+          <p class="sc-desc" id="predDesc"></p>
+          <div class="fig fig-pred"><svg id="predChart" class="chart" role="img" aria-label="Exemplo de previsão"></svg></div>
+          <div class="legend" id="predLegend"></div>
+          <p class="result" id="predResult"></p>
+          <button class="btn ghost" type="button" id="predPlay"><svg class="ic"><use href="#i-play"/></svg>Reproduzir</button>
+        </article>
+        <h3 class="rv" style="--i:4">A regra, em quatro passos</h3>
+        <ol class="rules rv" style="--i:5">
+          <li><b>Lê</b> a temperatura a cada 15 s.</li>
+          <li><b>Calcula</b> quanto ela subiu por minuto nos últimos 5 min.</li>
+          <li><b>Avisa</b> quando sobe mais de 0,06&nbsp;°C/min e já está 0,8&nbsp;°C acima do normal, com a previsão de quando cruza o limite.</li>
+          <li><b>Ignora</b> o degelo programado, que faz parte do padrão aprendido. Assim não há alarme falso.</li>
+        </ol>
+        <p class="src rv" style="--i:5">Parâmetros usados nesta simulação.</p>
+      </div>
+      <aside class="notes">Explico a regra da tendência. Mostro primeiro o <b>degelo</b> (sem alarme falso), depois <b>porta</b> e <b>compressor</b>: o alerta sai antes de cruzar o limite.</aside>
+    </section>
+
+    <!-- 7 · DEMO AO VIVO -->
+    <section class="slide s-demo" id="demo" data-title="Demonstração ao vivo" aria-label="Demonstração ao vivo">
+      <div class="inner">
+        <div class="demo-head">
+          <div>
+            <span class="band">Demonstração ao vivo</span>
+            <p class="demo-sub">12 equipamentos · 3 lojas · dados simulados</p>
+          </div>
+          <div class="clock"><b id="clock">02:40</b><small>próxima ronda <span id="nextRonda">04:00</span></small></div>
+        </div>
+
+        <div class="demo-bar">
+          <div class="seg small" id="speed" role="group" aria-label="Velocidade da simulação">
+            <button type="button" data-v="0" aria-label="Pausar"><svg class="ic"><use href="#i-pause"/></svg></button>
+            <button type="button" data-v="15" aria-pressed="true">1 min/s</button>
+            <button type="button" data-v="75">5 min/s</button>
+          </div>
+          <button class="btn primary sm" type="button" id="tourBtn"><svg class="ic"><use href="#i-play"/></svg>Demo guiada</button>
+        </div>
+
+        <div class="seg stores" id="stores" role="group" aria-label="Loja"></div>
+
+        <div class="kpis">
+          <div class="kpi"><span>Alertas ativos</span><b id="kAct">0</b><small id="kActS">tudo na faixa</small></div>
+          <div class="kpi"><span>Antecipação</span><b id="kLead">—</b><small>alerta antes do limite</small></div>
+          <div class="kpi"><span>Ocorrências</span><b id="kTot">0</b><small>nesta simulação</small></div>
+        </div>
+
+        <div class="tiles" id="tiles"></div>
+
+        <article class="card panel" id="panel">
+          <div class="panel-h">
+            <h3 id="selName">—</h3>
+            <div class="panel-sub"><span class="status" id="selStatus"></span><small id="selWhere"></small></div>
+          </div>
+          <div class="fig fig-demo"><svg id="demoChart" class="chart" role="img" aria-label="Temperatura do equipamento selecionado"></svg></div>
+          <div class="legend">
+            <span><i class="lk line"></i>Temperatura</span>
+            <span><i class="lk lim"></i>Limite</span>
+            <span><i class="lk def"></i>Degelo programado</span>
+            <span><i class="lk ronda"></i>Ronda (2 h)</span>
+          </div>
+          <div class="panel-act">
+            <button class="btn" type="button" id="openEvents"><svg class="ic"><use href="#i-alert"/></svg>Simular evento</button>
+            <button class="btn dark" type="button" id="ackSel" hidden><svg class="ic"><use href="#i-check"/></svg>Reconhecer</button>
+          </div>
+        </article>
+
+        <div class="feed-h"><h3>Alertas e registros</h3><button class="btn ghost sm" type="button" id="resetSim"><svg class="ic"><use href="#i-reset"/></svg>Reiniciar</button></div>
+        <ol class="feed" id="feed"></ol>
+      </div>
+      <aside class="notes">Toco em <b>Demo guiada</b> e deixo rodar. Se houver tempo, deixo a pessoa escolher um evento em <b>Simular evento</b>.</aside>
+    </section>
+
+    <!-- 8 · PILOTO -->
+    <section class="slide" id="piloto" data-title="Como o piloto será avaliado" aria-label="Como o piloto será avaliado">
+      <div class="inner">
+        <span class="band rv">Como o piloto será avaliado</span>
+        <h2 class="rv" style="--i:1">Medir na prática, comparando lojas</h2>
+        <div class="bigstats">
+          <div class="rv" style="--i:2"><svg class="ic"><use href="#i-calendar"/></svg><b><span class="num" data-count="13">13</span></b><span>semanas de monitoramento</span></div>
+          <div class="rv" style="--i:3"><svg class="ic"><use href="#i-store"/></svg><b><span class="num" data-count="3">3</span></b><span>lojas do Condor, incluindo uma em São José dos Pinhais</span></div>
+          <div class="rv" style="--i:4"><svg class="ic"><use href="#i-target"/></svg><b>−<span class="num" data-count="20">20</span>%</b><span>meta de redução das perdas por falhas de refrigeração</span></div>
+          <div class="rv" style="--i:5"><svg class="ic"><use href="#i-coin"/></svg><b><small>R$</small>4,5 mil</b><span>custo estimado dos sensores</span></div>
+        </div>
+
+        <article class="card rv" style="--i:6">
+          <h3>Piloto × lojas de controle</h3>
+          <div class="ab">
+            <div class="ab-col pilot"><div class="ab-ic"><svg class="ic"><use href="#i-store"/></svg><svg class="ic"><use href="#i-store"/></svg><svg class="ic"><use href="#i-store"/></svg></div><b>3 lojas do piloto</b><span>com sensores e alertas</span></div>
+            <div class="ab-vs">×</div>
+            <div class="ab-col ctrl"><div class="ab-ic"><svg class="ic"><use href="#i-store"/></svg></div><b>Lojas de controle</b><span>rotina atual, sem sensores</span></div>
+          </div>
+          <p class="note-sm">A equipe compara as <strong>perdas por falhas de refrigeração</strong> entre os dois grupos.</p>
+          <div class="weeks" id="weeks" aria-label="13 semanas de piloto"></div>
+        </article>
+
+        <article class="card calc rv" style="--i:7">
+          <h3>Quanto isso pode economizar?</h3>
+          <p class="warn-note"><svg class="ic"><use href="#i-alert"/></svg>Valores ilustrativos. O pôster não informa as perdas atuais; ajuste com quem estiver assistindo.</p>
+          <label class="range"><span>Perda mensal por loja com falhas de refrigeração</span><output id="cLossO">R$ 3.000</output>
+            <input type="range" id="cLoss" min="500" max="20000" step="500" value="3000"></label>
+          <label class="range"><span>Redução alcançada</span><output id="cRedO">20%</output>
+            <input type="range" id="cRed" min="5" max="50" step="5" value="20"></label>
+          <div class="bars" id="cBars"></div>
+          <p class="calc-res" id="cRes"></p>
+        </article>
+      </div>
+      <aside class="notes">13 semanas, 3 lojas, comparação com lojas de controle, meta de −20%, sensores por R$ 4,5 mil. Peço um valor de perda para a pessoa e ajusto a calculadora.</aside>
+    </section>
+
+    <!-- 9 · REFERÊNCIAS -->
+    <section class="slide" id="referencias" data-title="Referências" aria-label="Referências">
+      <div class="inner">
+        <span class="band rv">Referências</span>
+        <h2 class="rv" style="--i:1">Obrigado!</h2>
+        <article class="card about rv" style="--i:2">
+          <p><strong>Protótipo acadêmico com dados simulados.</strong> Não é um sistema do Condor. Os sensores só leem dados, em rede separada do controle dos compressores.</p>
+          <p class="author-sm">Guilherme de Lima Ramos · 17251215 · Eng. de Computação<br>UC Administração e Integração de Operações e Qualidade · Prof. Alejandro Salazar Guerra · Expo UniCuritiba 2026/2</p>
+        </article>
+        <ol class="refs rv" style="--i:3">
+          <li>AKIRA, M.; GAVLOSKI, L. Rede paranaense de supermercados adquire cinco lojas de outra rede em Santa Catarina. <i>Bem Paraná</i>, 2025.</li>
+          <li>CONDOR investe R$ 45 milhões em Entreposto de Carnes e Fiambreria. <i>FM105</i>, 2021.</li>
+          <li>CYBERATTACK hits supermarket freezers across Europe. <i>Beinsure</i>, nov. 2026.</li>
+          <li>HACKERS invadem geladeiras na França a 50&nbsp;°C. <i>Showmetech</i>, out. 2026.</li>
+          <li>INTELIGÊNCIA artificial no supermercado. <i>SuperVarejo</i>, 2026.</li>
+          <li>SAIBA como diminuir as perdas no ambiente de loja. <i>SuperVarejo</i>, 2025.</li>
+        </ol>
+        <p class="credits rv" style="--i:4">Fotografias: Condor (entreposto) e Adafruit (sonda DS18B20, produto 381). Faixa e precisão da sonda: folha de dados do DS18B20. Fontes tipográficas: Inter e Montserrat (SIL Open Font License).</p>
+        <div class="end-act rv" style="--i:5">
+          <button class="btn primary" type="button" data-go="0"><svg class="ic"><use href="#i-reset"/></svg>Voltar ao início</button>
+          <button class="btn" type="button" data-go="demo"><svg class="ic"><use href="#i-play"/></svg>Abrir a demo</button>
+        </div>
+      </div>
+      <aside class="notes">Agradeço e reforço: é um protótipo acadêmico com dados simulados.</aside>
+    </section>
+
+  </main>
+
+  <!-- barra inferior -->
+  <nav class="bottombar" aria-label="Navegação">
+    <button class="nav-btn" id="prev" type="button" aria-label="Tela anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+    <button class="nav-title" id="openIndex" type="button"><svg class="ic"><use href="#i-list"/></svg><span id="navTitle">Capa</span><small id="navCount">1/9</small></button>
+    <button class="nav-btn primary" id="next" type="button" aria-label="Próxima tela"><svg class="ic"><use href="#i-right"/></svg></button>
+  </nav>
+
+  <!-- balão da demo guiada -->
+  <div class="coach" id="coach" hidden role="status" aria-live="polite">
+    <div class="coach-top"><span id="coachStep">1/9</span><button class="icon-btn sm" id="coachClose" type="button" aria-label="Sair da demo guiada"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p id="coachText"></p>
+    <div class="coach-act"><span class="coach-wait" id="coachWait"><i></i>observando…</span><button class="btn primary sm" type="button" id="coachNext">Continuar</button></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<!-- sumário -->
+<dialog class="sheet" id="indexSheet" aria-labelledby="idxT">
+  <div class="sheet-h"><h3 id="idxT">Sumário</h3><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <ol class="idx" id="idxList"></ol>
+</dialog>
+
+<!-- eventos da demo -->
+<dialog class="sheet" id="eventSheet" aria-labelledby="evT">
+  <div class="sheet-h"><div><h3 id="evT">Simular evento</h3><small id="evWhere"></small></div><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="evlist" id="evList"></div>
+</dialog>
+
+<!-- ajustes -->
+<dialog class="sheet" id="settingsSheet" aria-labelledby="stT">
+  <div class="sheet-h"><h3 id="stT">Ajustes do apresentador</h3><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="settings">
+    <div class="set-row"><span>Tema</span>
+      <div class="seg small" id="setTheme" role="group" aria-label="Tema">
+        <button type="button" data-v="auto">Sistema</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Escuro</button>
+      </div></div>
+    <label class="set-row"><span>Som dos alertas<small>No iPhone, a chave de silencioso corta o som.</small></span><span class="switch"><input type="checkbox" id="setSound"><span class="sw"></span></span></label>
+    <label class="set-row"><span>Vibrar nos alertas<small id="vibNote">Funciona no Android.</small></span><span class="switch"><input type="checkbox" id="setVibe"><span class="sw"></span></span></label>
+    <label class="set-row"><span>Manter a tela ligada<small id="wakeNote"></small></span><span class="switch"><input type="checkbox" id="setWake"><span class="sw"></span></span></label>
+    <label class="set-row"><span>Mostrar notas de fala<small>Aparecem no fim de cada tela.</small></span><span class="switch"><input type="checkbox" id="setNotes"><span class="sw"></span></span></label>
+    <label class="set-row"><span>Modo vitrine<small>Passa as telas sozinho e roda a demo guiada. Um toque pausa por 60 s.</small></span><span class="switch"><input type="checkbox" id="setKiosk"><span class="sw"></span></span></label>
+    <div class="set-row col"><span>Instalar no celular</span>
+      <p class="install-t" id="installText">Android (Chrome): menu ⋮ › <b>Instalar app</b>. iPhone (Safari): <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>. Depois de instalado, funciona sem internet.</p>
+      <button class="btn primary sm" type="button" id="installBtn" hidden>Instalar app</button>
+    </div>
+    <button class="btn" type="button" id="setReset"><svg class="ic"><use href="#i-reset"/></svg>Reiniciar a demonstração</button>
+  </div>
+</dialog>
+
+<script src="js/sim.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cartaz QR · Cadeia de Frio</title>
+<style>
+@font-face{font-family:Inter;src:url(../www/assets/fonts/inter-var.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Montserrat;src:url(../www/assets/fonts/montserrat-var.woff2) format('woff2');font-weight:100 900}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:210mm;height:297mm}
+body{font-family:Inter,system-ui,sans-serif;color:#0b2a36;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;flex-direction:column}
+.top{background:#04202b;color:#fff;padding:16mm 16mm 14mm;display:flex;gap:9mm;align-items:center}
+.top img{width:26mm;height:26mm;border-radius:6mm;flex:none}
+.kicker{font-size:10pt;letter-spacing:.14em;text-transform:uppercase;color:#5fd6f2;font-weight:600}
+h1{font-family:Montserrat,sans-serif;font-weight:800;font-size:40pt;line-height:1.02;margin-top:2mm}
+.sub{margin-top:3mm;font-size:11.5pt;line-height:1.35;color:#c9e6ee;max-width:130mm}
+main{flex:1;padding:13mm 16mm 0;display:flex;flex-direction:column;gap:11mm}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+.card{border:0.6mm solid #cfe3ea;border-radius:6mm;padding:7mm 7mm 8mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card.hl{border-color:#00a9d6;background:#effafd}
+.tag{font-size:9pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#007fa3}
+.card h2{font-family:Montserrat,sans-serif;font-weight:800;font-size:19pt;margin:1.5mm 0 5mm}
+.card img{width:68mm;height:68mm;display:block;border-radius:3mm}
+.card p{margin-top:5mm;font-size:10.5pt;line-height:1.4;color:#33525d}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.step{display:flex;gap:3.5mm;align-items:flex-start;font-size:11pt;line-height:1.35}
+.step b{flex:none;width:9mm;height:9mm;border-radius:50%;background:#00a9d6;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:12pt;display:grid;place-items:center}
+.note{background:#f3f7f8;border-radius:4mm;padding:5mm 6mm;font-size:10.5pt;line-height:1.45;color:#33525d}
+.note strong{color:#0b2a36}
+footer{padding:8mm 16mm 12mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;font-size:9pt;color:#5b7480;line-height:1.4}
+footer .url{font-family:Montserrat,sans-serif;font-weight:700;font-size:11pt;color:#0b2a36}
+</style>
+</head>
+<body>
+  <header class="top">
+    <img src="../www/icons/icon.svg" alt="">
+    <div>
+      <p class="kicker">Expo UniCuritiba · 2026/2</p>
+      <h1>Teste no seu celular</h1>
+      <p class="sub">Telemetria IoT e monitoramento preditivo na cadeia de frio do Condor Super Center</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card">
+        <p class="tag">Comece por aqui</p>
+        <h2>Apresentação</h2>
+        <img src="qr-apresentacao.svg" alt="QR code da apresentação">
+        <p>O problema, como o sistema prevê a falha antes de a temperatura sair do limite, e como o piloto será avaliado.</p>
+      </div>
+      <div class="card hl">
+        <p class="tag">Mexa você mesmo</p>
+        <h2>Demo ao vivo</h2>
+        <img src="qr-demo.svg" alt="QR code da demo ao vivo">
+        <p>Abra a porta de uma câmara ou pare um compressor e veja o alerta chegar antes do problema. Toque em <strong>Demo guiada</strong> para um passo a passo.</p>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step"><b>1</b><span>Abra a <strong>câmera</strong> do celular</span></div>
+      <div class="step"><b>2</b><span>Aponte para um dos códigos</span></div>
+      <div class="step"><b>3</b><span>Toque no <strong>link</strong> que aparecer</span></div>
+    </section>
+
+    <p class="note"><strong>Não precisa baixar nada nem criar conta.</strong> Abre no navegador, no Android e no iPhone.</p>
+  </main>
+
+  <footer>
+    <div>Ou digite:<br><span class="url">guilhermelramos.github.io/cadeia-frio-a3</span></div>
+    <div style="text-align:right">Protótipo acadêmico com dados simulados.<br>Não é um sistema do Condor.</div>
+  </footer>
+</body>
+</html>

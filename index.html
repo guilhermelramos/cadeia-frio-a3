@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cadeia de Frio · Telemetria IoT</title>
 <meta name="description" content="Apresentação interativa: telemetria IoT e monitoramento preditivo na cadeia de frio. Expo UniCuritiba 2026/2.">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#00a9d6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +22,8 @@
   // tema salvo antes da primeira pintura, para não piscar
   try{ var th = JSON.parse(localStorage.getItem('frio.settings')||'{}').theme; if(th==='light'||th==='dark') document.documentElement.dataset.theme = th; }catch(e){}
   document.documentElement.classList.add('js');
+  // ?demo abre só a demonstração, como página própria (QR code para visitantes)
+  if(/[?&]demo(=|&|$)/.test(location.search)){ document.documentElement.classList.add('solo'); document.title = 'Demo ao vivo · Cadeia de Frio'; }
 </script>
 </head>
 <body>
@@ -284,6 +287,18 @@
     <!-- 7 · DEMO AO VIVO -->
     <section class="slide s-demo" id="demo" data-title="Demonstração ao vivo" aria-label="Demonstração ao vivo">
       <div class="inner">
+        <div class="solo-hero">
+          <p class="kicker">Cadeia de frio · Condor Super Center</p>
+          <h1>Demo ao vivo</h1>
+          <p class="lead">Veja o sistema avisar <b>antes</b> que uma câmara fria passe do limite de temperatura.</p>
+          <ul class="solo-how">
+            <li><span class="hw"><svg class="ic"><use href="#i-thermo"/></svg></span><span>12 equipamentos de refrigeração em 3 lojas, com sensores medindo a temperatura a cada 15 segundos.</span></li>
+            <li><span class="hw"><svg class="ic"><use href="#i-trend"/></svg></span><span>Se a temperatura começa a subir rápido, sai um <b>alerta preditivo</b>, antes de passar do limite.</span></li>
+            <li><span class="hw"><svg class="ic"><use href="#i-user"/></svg></span><span>Sem o sistema, o problema só seria visto na <b>ronda manual</b>, a cada 2 horas.</span></li>
+          </ul>
+          <button class="btn big" type="button" id="soloStart"><svg class="ic"><use href="#i-play"/></svg>Começar demo guiada</button>
+          <p class="solo-or">Ou explore sozinho: escolha um equipamento abaixo e toque em <b>Simular evento</b>.</p>
+        </div>
         <div class="demo-head">
           <div>
             <span class="band">Demonstração ao vivo</span>
@@ -331,6 +346,12 @@
 
         <div class="feed-h"><h3>Alertas e registros</h3><button class="btn ghost sm" type="button" id="resetSim"><svg class="ic"><use href="#i-reset"/></svg>Reiniciar</button></div>
         <ol class="feed" id="feed"></ol>
+
+        <div class="solo-end">
+          <p><strong>Protótipo acadêmico com dados simulados.</strong> Não é um sistema do Condor.</p>
+          <p class="author-sm">Guilherme de Lima Ramos · Eng. de Computação · Expo UniCuritiba 2026/2</p>
+          <a class="btn" href="./"><svg class="ic"><use href="#i-list"/></svg>Ver a apresentação completa</a>
+        </div>
       </div>
       <aside class="notes">Toco em <b>Demo guiada</b> e deixo rodar. Se houver tempo, deixo a pessoa escolher um evento em <b>Simular evento</b>.</aside>
     </section>
@@ -440,8 +461,8 @@
     <label class="set-row"><span>Som dos alertas<small>No iPhone, a chave de silencioso corta o som.</small></span><span class="switch"><input type="checkbox" id="setSound"><span class="sw"></span></span></label>
     <label class="set-row"><span>Vibrar nos alertas<small id="vibNote">Funciona no Android.</small></span><span class="switch"><input type="checkbox" id="setVibe"><span class="sw"></span></span></label>
     <label class="set-row"><span>Manter a tela ligada<small id="wakeNote"></small></span><span class="switch"><input type="checkbox" id="setWake"><span class="sw"></span></span></label>
-    <label class="set-row"><span>Mostrar notas de fala<small>Aparecem no fim de cada tela.</small></span><span class="switch"><input type="checkbox" id="setNotes"><span class="sw"></span></span></label>
-    <label class="set-row"><span>Modo vitrine<small>Passa as telas sozinho e roda a demo guiada. Um toque pausa por 60 s.</small></span><span class="switch"><input type="checkbox" id="setKiosk"><span class="sw"></span></span></label>
+    <label class="set-row presenter-only"><span>Mostrar notas de fala<small>Aparecem no fim de cada tela.</small></span><span class="switch"><input type="checkbox" id="setNotes"><span class="sw"></span></span></label>
+    <label class="set-row presenter-only"><span>Modo vitrine<small>Passa as telas sozinho e roda a demo guiada. Um toque pausa por 60 s.</small></span><span class="switch"><input type="checkbox" id="setKiosk"><span class="sw"></span></span></label>
     <div class="set-row col"><span>Instalar no celular</span>
       <p class="install-t" id="installText">Android (Chrome): menu ⋮ › <b>Instalar app</b>. iPhone (Safari): <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>. Depois de instalado, funciona sem internet.</p>
       <button class="btn primary sm" type="button" id="installBtn" hidden>Instalar app</button>

@@ -5,6 +5,7 @@
 'use strict';
 const F = window.Frio;
 const n1 = v => Math.round(v*10)/10;
+const LANE = 21;   // altura de cada faixa de rótulos acima do gráfico
 
 F.yRange = (vals, sp, lim) => {
   let lo = Math.min(sp - 2, ...vals), hi = Math.max(lim + 2, ...vals);
@@ -16,7 +17,7 @@ F.drawChart = function(svg, o){
   const x0 = o.x0, x1 = o.x1, span = x1 - x0, pts = o.pts || [];
   const [lo, hi] = o.yr || F.yRange(pts.map(p => p.T), o.sp, o.lim);
   const lanes = o.lanes || 0;
-  const L = 34, R = 10, T = 10 + lanes*17, B = 22, iw = Math.max(10, W-L-R), ih = Math.max(10, H-T-B);
+  const L = 34, R = 10, T = 10 + lanes*LANE, B = 22, iw = Math.max(10, W-L-R), ih = Math.max(10, H-T-B);
   const X = x => n1(L + (x - x0)/span*iw), Y = v => n1(T + (hi - v)/(hi - lo)*ih);
   const clampX = x => Math.min(x1, Math.max(x0, x));
   let s = '';
@@ -72,12 +73,12 @@ F.drawChart = function(svg, o){
   for(const m of o.marks || []){
     if(m.t < x0 || m.t > x1) continue;
     const x = X(m.t), cls = 'mk-' + m.k;
-    s += `<line class="mk ${cls}" x1="${x}" x2="${x}" y1="${m.label ? T - 17*((m.lane||0)) - 4 : T}" y2="${T+ih}"/>`;
+    s += `<line class="mk ${cls}" x1="${x}" x2="${x}" y1="${m.label ? T - LANE*(m.lane||0) - 4 : T}" y2="${T+ih}"/>`;
     if(m.T != null) s += `<circle class="mk-dot ${cls}" cx="${x}" cy="${Y(m.T)}" r="5"/>`;
     if(m.label){
-      const ly = T - 17*(m.lane||0) - 8, right = x > L + iw*.62;
+      const ly = T - LANE*(m.lane||0) - 9, right = x > L + iw*.62;
       s += `<circle class="mk-dot ${cls}" cx="${x}" cy="${ly}" r="4.5"/>`;
-      s += `<text class="mk-t lbl" x="${right ? x-9 : x+9}" y="${ly+4}" text-anchor="${right ? 'end' : 'start'}">${m.label}</text>`;
+      s += `<text class="mk-t lbl" x="${right ? x-13 : x+13}" y="${ly+4}" text-anchor="${right ? 'end' : 'start'}">${m.label}</text>`;
     }
   }
 
@@ -102,16 +103,18 @@ F.drawChart = function(svg, o){
 
   /* fundo atrás de cada rótulo. É um retângulo, e não um contorno no texto, porque o
      "tema escuro para sites" de alguns celulares inverte as cores à força: o texto
-     clareava e o contorno continuava branco, e o rótulo sumia. O retângulo é escurecido
-     junto com o fundo, então o texto continua legível. */
+     clareava e o contorno continuava branco, e o rótulo sumia. Cinza escuro com letra
+     branca não tem o que inverter, então fica igual em qualquer tema. */
   for(const t of svg.querySelectorAll('text.lbl')){
     let b; try{ b = t.getBBox(); }catch(e){ continue; }
     if(!b || !b.width) continue;
     const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    r.setAttribute('class', 'lbl-bg'); r.setAttribute('rx', 4);
-    r.setAttribute('x', n1(b.x - 4)); r.setAttribute('y', n1(b.y - 1));
-    r.setAttribute('width', n1(b.width + 8)); r.setAttribute('height', n1(b.height + 2));
+    r.setAttribute('class', 'lbl-bg'); r.setAttribute('rx', 5);
+    r.setAttribute('x', n1(b.x - 5)); r.setAttribute('y', n1(b.y - 1.5));
+    r.setAttribute('width', n1(b.width + 10)); r.setAttribute('height', n1(b.height + 3));
     t.before(r);
+    /* rótulos de faixa e de marcação ficam por cima das linhas (só o cursor fica acima deles) */
+    if(!t.classList.contains('lim-t')){ const top = svg.querySelector('.cur'); svg.insertBefore(r, top); svg.insertBefore(t, top); }
   }
   return {X, Y, L, T, iw, ih, inv: px => x0 + (px - L)/iw*span};
 };

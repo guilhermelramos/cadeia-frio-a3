@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- segurança: só carrega arquivos do próprio site; nenhum script embutido ou de fora -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- acesso pelo link ou QR code; não aparece em buscadores -->
+<meta name="robots" content="noindex, nofollow">
 <title>Cadeia de Frio · Telemetria IoT</title>
 <meta name="description" content="Apresentação interativa: telemetria IoT e monitoramento preditivo na cadeia de frio. Expo UniCuritiba 2026/2.">
 <meta name="color-scheme" content="light dark">
@@ -18,13 +22,7 @@
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
-<script>
-  // tema salvo antes da primeira pintura, para não piscar
-  try{ var th = JSON.parse(localStorage.getItem('frio.settings')||'{}').theme; if(th==='light'||th==='dark') document.documentElement.dataset.theme = th; }catch(e){}
-  document.documentElement.classList.add('js');
-  // ?demo abre só a demonstração, como página própria (QR code para visitantes)
-  if(/[?&]demo(=|&|$)/.test(location.search)){ document.documentElement.classList.add('solo'); document.title = 'Demo ao vivo · Cadeia de Frio'; }
-</script>
+<script src="js/boot.js"></script>
 </head>
 <body>
 

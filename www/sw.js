@@ -1,9 +1,9 @@
 /* Service worker: guarda todos os arquivos no aparelho para a apresentação funcionar sem internet.
    Ao mudar qualquer arquivo do app, aumente a versão abaixo para os celulares baixarem a nova. */
-const VERSION = 'frio-v5';
+const VERSION = 'frio-v6';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/app.css', 'js/sim.js', 'js/chart.js', 'js/app.js',
+  'css/app.css', 'js/boot.js', 'js/sim.js', 'js/chart.js', 'js/app.js',
   'assets/fonts/inter-var.woff2', 'assets/fonts/montserrat-var.woff2',
   'assets/img/entreposto.webp', 'assets/img/sonda-ds18b20.webp',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'

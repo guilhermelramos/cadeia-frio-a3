@@ -3,7 +3,8 @@
 App de apresentação do pôster **"Telemetria IoT e monitoramento preditivo na cadeia de frio do Condor Super Center"** (Expo UniCuritiba 2026/2). Ele roda no navegador do celular, pode ser instalado como app no Android e no iPhone e funciona **sem internet** depois de aberto uma vez.
 
 - **Link para os visitantes:** https://guilhermelramos.github.io/cadeia-frio-a3/
-- **Direto na demo:** https://guilhermelramos.github.io/cadeia-frio-a3/#demo
+- **Só a demo (página própria, para visitantes):** https://guilhermelramos.github.io/cadeia-frio-a3/?demo
+- Dentro da apresentação, `#demo` abre direto na tela 7 (ex.: `…/cadeia-frio-a3/#demo`).
 - QR codes e cartaz para imprimir: pasta `qrcodes/`.
 
 O arquivo original `monitor-cadeia-frio.html` continua aqui, sem alterações.

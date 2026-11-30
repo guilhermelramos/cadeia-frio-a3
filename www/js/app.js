@@ -33,7 +33,8 @@ S.kiosk = false;                                  // vitrine sempre começa desl
 const save = () => { try{ localStorage.setItem('frio.settings', JSON.stringify(S)); }catch(e){} };
 
 /* ================= navegação ================= */
-const app = $('#app'), deck = $('#deck'), slides = $$('.slide'), N = slides.length;
+const SOLO = document.documentElement.classList.contains('solo');   // ?demo: só a demonstração
+const app = $('#app'), deck = $('#deck'), slides = $$('.slide').filter(s => !SOLO || s.id === 'demo'), N = slides.length;
 const hooks = {};
 let cur = -1;
 
@@ -83,7 +84,7 @@ function setActive(i){
   $('#next use').setAttribute('href', i === N-1 ? '#i-reset' : '#i-right');
   app.classList.toggle('on-dark', sl.classList.contains('dark'));
   app.classList.toggle('on-demo', sl.id === 'demo');
-  try{ history.replaceState(null, '', '#' + sl.id); }catch(e){}
+  if(!SOLO) try{ history.replaceState(null, '', '#' + sl.id); }catch(e){}
   kiosk.enter();
   const h = hooks[sl.id]; h && h.enter && h.enter();
 }
@@ -548,6 +549,8 @@ const tour = (() => {
   return { start, stop, get running(){ return running; }, finishedAt:0 };
 })();
 $('#tourBtn').addEventListener('click', () => tour.start(false));
+$('#soloStart').addEventListener('click', () => tour.start(false));
+if(SOLO){ $('#stT').textContent = 'Ajustes'; $('#openSettings').setAttribute('aria-label', 'Ajustes'); }
 $('#setReset').addEventListener('click', () => { resetDemo(); $('#settingsSheet').close(); toast('Demonstração reiniciada', 'info'); });
 
 /* ================= 8 · piloto ================= */

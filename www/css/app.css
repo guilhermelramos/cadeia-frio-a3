@@ -7,7 +7,10 @@
 @font-face{font-family:Montserrat;src:url(../assets/fonts/montserrat-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
 
 :root{
-  color-scheme:light;
+  /* O app tem tema escuro próprio (abaixo). "only light" impede que o "tema escuro para
+     sites" do Chrome/Samsung Internet inverta as cores do tema claro à força: com a
+     inversão, os rótulos dos gráficos ficavam brancos sobre contorno branco. */
+  color-scheme:only light;
   --cyan:#00a9d6; --navy:#04202b;
   --bg:#f2f8fa; --surface:#ffffff; --surface2:#e7f3f7; --line:#d3e5ec; --grid:#e1edf1;
   --ink:#0b2430; --ink2:#2f4c58; --mut:#56737f;
@@ -356,6 +359,7 @@ h3{font-size:18px;font-weight:700}
 .clock small{font-size:12px;color:var(--mut);white-space:nowrap}
 .demo-bar{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .demo-bar .seg{flex:0 1 auto}
+.demo-bar .btn{white-space:nowrap;flex:none}
 .stores button{flex:1 1 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 6px}
 .stores .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .stores button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -401,6 +405,7 @@ h3{font-size:18px;font-weight:700}
 .feed .f-ronda{border-left-color:var(--def)} .feed .f-ronda .fk{color:var(--def)}
 .feed .f-info{border-left-color:var(--line)}
 .feed .empty{display:block;border-left-color:var(--line);color:var(--mut);font-size:14px}
+.feed .empty b{display:inline;font-size:inherit;color:var(--ink2)}
 .feed li.new{animation:slidein .4s var(--ease) both}
 @keyframes slidein{from{opacity:0;transform:translateY(-8px)}}
 
@@ -524,6 +529,8 @@ h3{font-size:18px;font-weight:700}
   .tile-v{font-size:26px}
   .fact-stats b,.bigstats b{font-size:30px}
   .pill-btn{padding:0 10px}
+  .seg.small button{padding:4px 8px}
+  .demo-bar .btn.sm{padding:6px 11px}
 }
 
 @media (max-height:760px){
@@ -538,3 +545,24 @@ h3{font-size:18px;font-weight:700}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   .js .slide .rv{opacity:1}
 }
+
+/* ---------- modo "só demo" (?demo): página própria para visitantes ---------- */
+.solo-hero,.solo-end{display:none}
+:root.solo{--topH:60px;--botH:0px}
+.solo .slide:not(#demo),.solo .progress,.solo .bottombar,.solo #goDemo,.solo .presenter-only,.solo .demo-head .band{display:none}
+.solo .toprow{margin-top:0}
+.solo .solo-hero{border:1px solid color-mix(in srgb,#8fe3fb 18%,transparent);display:flex;flex-direction:column;gap:14px;padding:22px 18px 18px;border-radius:var(--r);color:#fff;box-shadow:var(--shadow);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(0,169,214,.42),transparent 62%),linear-gradient(160deg,#063a4f,#04202b)}
+.solo-hero h1{font:800 clamp(32px,9vw,44px)/1.02 Montserrat,sans-serif;letter-spacing:-.015em}
+.solo-hero .lead{color:rgba(255,255,255,.9);font-size:17px}
+.solo-hero .lead b,.solo-how b,.solo-or b{color:#fff}
+.solo-how{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.solo-how li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:rgba(255,255,255,.82)}
+.solo-how .hw{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.12);color:#8fe3fb}
+.solo-how .hw .ic{width:18px;height:18px}
+.solo-hero .btn{background:#fff;border-color:#fff;color:#04202b;margin-top:4px}
+.solo-or{font-size:13.5px;color:rgba(255,255,255,.72);text-align:center}
+.solo .solo-end{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}
+.solo-end p{font-size:13.5px;color:var(--ink2)}
+.solo-end .btn{align-self:flex-start;text-decoration:none}
+@media (min-width:820px){.solo-hero .btn{align-self:flex-start;padding-left:34px;padding-right:34px}}

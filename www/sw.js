@@ -1,6 +1,6 @@
 /* Service worker: guarda todos os arquivos no aparelho para a apresentação funcionar sem internet.
    Ao mudar qualquer arquivo do app, aumente a versão abaixo para os celulares baixarem a nova. */
-const VERSION = 'frio-v4';
+const VERSION = 'frio-v5';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css', 'js/sim.js', 'js/chart.js', 'js/app.js',

@@ -178,7 +178,7 @@ h3{font-size:18px;font-weight:700}
 .chart .now{fill:var(--data);stroke:var(--surface);stroke-width:2.5}
 .chart .cur{stroke:var(--ink);stroke-width:1;opacity:.5}
 .chart .cur-dot{fill:var(--surface);stroke:var(--data);stroke-width:3}
-.chart .shade-t,.chart .mk-t,.chart .lim-t{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.chart .lbl-bg{fill:var(--surface);opacity:.9}
 .chart .bub rect{fill:var(--ink)}
 .chart .bub-v{font:700 14px Montserrat,sans-serif;fill:var(--bg)}
 .chart .bub-s{font-size:11px;fill:var(--bg);opacity:.75}

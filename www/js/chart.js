@@ -29,7 +29,7 @@ F.drawChart = function(svg, o){
   for(const sh of o.shades || []){
     const a = clampX(sh.a), b = clampX(sh.b); if(b <= a) continue;
     s += `<rect class="shade ${sh.cls}" x="${X(a)}" y="${T}" width="${n1(X(b)-X(a))}" height="${ih}"/>`;
-    if(sh.label && X(b)-X(a) > 46) s += `<text class="shade-t" x="${n1((X(a)+X(b))/2)}" y="${T+ih-8}" text-anchor="middle">${sh.label}</text>`;
+    if(sh.label && X(b)-X(a) > 46) s += `<text class="shade-t lbl" x="${n1((X(a)+X(b))/2)}" y="${T+ih-8}" text-anchor="middle">${sh.label}</text>`;
   }
 
   /* grade Y */
@@ -51,7 +51,7 @@ F.drawChart = function(svg, o){
   }
   /* limite */
   s += `<line class="lim" x1="${L}" x2="${L+iw}" y1="${Y(o.lim)}" y2="${Y(o.lim)}"/>`;
-  s += `<text class="lim-t" x="${L+iw-2}" y="${Y(o.lim)-6}" text-anchor="end">Limite ${F.fmt(o.lim,0)} °C</text>`;
+  s += `<text class="lim-t lbl" x="${L+iw-2}" y="${Y(o.lim)-6}" text-anchor="end">Limite ${F.fmt(o.lim,0)} °C</text>`;
 
   /* curva (quebra onde faltam dados) */
   if(pts.length > 1){
@@ -77,14 +77,14 @@ F.drawChart = function(svg, o){
     if(m.label){
       const ly = T - 17*(m.lane||0) - 8, right = x > L + iw*.62;
       s += `<circle class="mk-dot ${cls}" cx="${x}" cy="${ly}" r="4.5"/>`;
-      s += `<text class="mk-t" x="${right ? x-9 : x+9}" y="${ly+4}" text-anchor="${right ? 'end' : 'start'}">${m.label}</text>`;
+      s += `<text class="mk-t lbl" x="${right ? x-9 : x+9}" y="${ly+4}" text-anchor="${right ? 'end' : 'start'}">${m.label}</text>`;
     }
   }
 
   /* ponto atual */
   const last = pts[pts.length-1];
   if(o.now && last) s += `<circle class="now" cx="${X(last.t)}" cy="${Y(last.T)}" r="5.5"/>`;
-  if(o.offline) s += `<text class="mk-t" x="${L+iw-2}" y="${T+16}" text-anchor="end">Sem dados do sensor</text>`;
+  if(o.offline) s += `<text class="mk-t lbl" x="${L+iw-2}" y="${T+16}" text-anchor="end">Sem dados do sensor</text>`;
 
   /* cursor (toque) */
   if(o.cursor && o.cursor.t >= x0 && o.cursor.t <= x1){
@@ -99,6 +99,20 @@ F.drawChart = function(svg, o){
     }
   }
   svg.innerHTML = s;
+
+  /* fundo atrás de cada rótulo. É um retângulo, e não um contorno no texto, porque o
+     "tema escuro para sites" de alguns celulares inverte as cores à força: o texto
+     clareava e o contorno continuava branco, e o rótulo sumia. O retângulo é escurecido
+     junto com o fundo, então o texto continua legível. */
+  for(const t of svg.querySelectorAll('text.lbl')){
+    let b; try{ b = t.getBBox(); }catch(e){ continue; }
+    if(!b || !b.width) continue;
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('class', 'lbl-bg'); r.setAttribute('rx', 4);
+    r.setAttribute('x', n1(b.x - 4)); r.setAttribute('y', n1(b.y - 1));
+    r.setAttribute('width', n1(b.width + 8)); r.setAttribute('height', n1(b.height + 2));
+    t.before(r);
+  }
   return {X, Y, L, T, iw, ih, inv: px => x0 + (px - L)/iw*span};
 };
 

@@ -641,6 +641,12 @@ $('#installBtn').addEventListener('click', async () => {
   installEvt = null; $('#installBtn').hidden = true;
 });
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  // versão nova publicada: recarrega uma vez logo ao abrir, para não precisar abrir duas vezes
+  const hadCtrl = !!navigator.serviceWorker.controller, t0 = Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(!hadCtrl || Date.now() - t0 > 15000 || sessionStorage.getItem('frio.reloaded')) return;
+    sessionStorage.setItem('frio.reloaded', '1'); location.reload();
+  });
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 

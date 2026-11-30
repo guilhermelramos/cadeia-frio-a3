@@ -1,6 +1,6 @@
 /* Service worker: guarda todos os arquivos no aparelho para a apresentação funcionar sem internet.
    Ao mudar qualquer arquivo do app, aumente a versão abaixo para os celulares baixarem a nova. */
-const VERSION = 'frio-v3';
+const VERSION = 'frio-v4';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css', 'js/sim.js', 'js/chart.js', 'js/app.js',
@@ -9,7 +9,8 @@ const ASSETS = [
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache:'reload' busca do servidor, sem passar pelo cache do navegador (que podia guardar a versão antiga)
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
